@@ -22,7 +22,6 @@
   const newUploadBtn   = document.getElementById('new-upload-btn');
   const resultMsg      = document.getElementById('result-msg');
 
-  // Ordered so index comparisons below (marking earlier steps "done") work.
   const STEP_ORDER = ['preparing', 'uploading', 'processing', 'completed'];
 
   let selectedFile = null;
@@ -90,10 +89,8 @@
     }
 
     setUploading(true);
-    setStep('preparing', 'Preparing upload…', 0);
+    setStep('preparing', 'Preparing', 0);
 
-    // formData assembly + a fresh XHR is the real "preparing" work that
-    // happens before a single byte goes over the wire.
     const hours = getSelectedHours();
     const formData = new FormData();
     formData.append('file', selectedFile);
@@ -102,30 +99,28 @@
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '/upload', true);
 
-    // Fires the moment the browser starts sending bytes to the server —
-    // this is the real transition out of "preparing".
     xhr.upload.addEventListener('loadstart', () => {
-      setStep('uploading', 'Uploading… 0%', 0);
+      setStep('uploading', 'Uploading 0%', 0);
     });
 
-    // Real, accurate progress straight from the browser's network layer —
-    // not a simulated animation. e.loaded/e.total reflect actual bytes sent.
     xhr.upload.addEventListener('progress', (e) => {
       if (e.lengthComputable) {
         const pct = Math.round((e.loaded / e.total) * 100);
-        setStep('uploading', 'Uploading… ' + pct + '%', pct);
+        setStep('uploading', 'Uploading ' + pct + '%', pct);
       }
     });
 
-    // All bytes have left the browser, but the server still needs to
-    // validate, store the file in Supabase Storage, write the metadata
-    // row, and build a response — that's genuine server-side processing
-    // time, not a fake delay.
     xhr.upload.addEventListener('load', () => {
-      setStep('processing', 'Processing…', 100);
+      setStep('processing', 'Processing', 100);
     });
 
     xhr.addEventListener('load', () => {
+      if (xhr.status === 413) {
+        setUploading(false);
+        showError('File is too large for the server to accept. Try a smaller file.');
+        return;
+      }
+
       let data;
       try {
         data = JSON.parse(xhr.responseText);
@@ -194,12 +189,11 @@
     resultFilename.textContent = data.filename + ' (' + formatBytes(data.size) + ')';
     downloadLink.href = data.url;
 
-    if (data.permanent) {
-      expiryInfo.innerHTML = 'Expires: <strong>Never (permanent)</strong>';
-    } else {
-      const expiresDate = new Date(data.expiresAt);
-      expiryInfo.innerHTML = 'Expires: <strong>' + formatExpiry(expiresDate) + '</strong>';
-    }
+    expiryInfo.textContent = '';
+    expiryInfo.append('Expires: ');
+    const strong = document.createElement('strong');
+    strong.textContent = data.permanent ? 'Never (permanent)' : formatExpiry(new Date(data.expiresAt));
+    expiryInfo.append(strong);
 
     uploadBox.style.display = 'none';
     resultBox.style.display = 'block';
@@ -236,7 +230,7 @@
 
   function flashCopy() {
     const orig = copyBtnLabel.textContent;
-    copyBtnLabel.textContent = 'Copied!';
+    copyBtnLabel.textContent = 'Copied';
     copyBtn.disabled = true;
     setTimeout(() => {
       copyBtnLabel.textContent = orig;
@@ -244,17 +238,13 @@
     }, 1500);
   }
 
-  // Note: there is deliberately no delete button or delete request anywhere
-  // in this file. Files can only be removed automatically upon expiration
-  // (enforced server-side in src/routes/file.js and swept by /cron/cleanup).
-
   newUploadBtn.addEventListener('click', resetForm);
 
   function resetForm() {
     selectedFile = null;
 
     fileInput.value = '';
-    fileInfo.textContent = 'No file selected.';
+    fileInfo.textContent = 'No file selected';
     fileInfo.classList.remove('has-file');
 
     hideError();
@@ -298,14 +288,12 @@
 
   function formatExpiry(date) {
     const pad = (n) => String(n).padStart(2, '0');
-    const d = date;
     return (
-      d.getFullYear() + '-' +
-      pad(d.getMonth() + 1) + '-' +
-      pad(d.getDate()) + ' ' +
-      pad(d.getHours()) + ':' +
-      pad(d.getMinutes()) + ' (local)'
+      date.getFullYear() + '-' +
+      pad(date.getMonth() + 1) + '-' +
+      pad(date.getDate()) + ' ' +
+      pad(date.getHours()) + ':' +
+      pad(date.getMinutes())
     );
   }
-
 })();
