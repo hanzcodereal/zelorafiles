@@ -80,10 +80,6 @@ admin.post('/delete/:id', async (c) => {
     }
   } catch (err) {
     console.error('[Admin] Delete error:', err);
-    // Surface the failure instead of redirecting as if it succeeded — the
-    // most likely cause is a missing Supabase RLS "delete" policy on the
-    // `files` table or the `zelorafiles` storage bucket (see README →
-    // Security / Supabase Setup).
     return c.redirect(`/admin?deleteError=${encodeURIComponent(err.message)}`, 302);
   }
 
@@ -106,17 +102,17 @@ function loginPage(error) {
   return pageShell({
     title: 'Admin Login — ZeloraFiles',
     body: `
-    <div class="box" id="admin-login-box">
-      <h1 class="state-title" style="margin-bottom:16px;">Admin Login</h1>
-      ${error ? `<div class="msg error">${escapeHtml(error)}</div>` : ''}
+    <section class="box" id="admin-login-box" style="margin-top:32px;">
+      <h1 class="admin-title">Admin login</h1>
+      ${error ? `<div class="msg error" style="margin:0 0 16px;">${escapeHtml(error)}</div>` : ''}
       <form method="POST" action="/admin/login" class="admin-form">
         <label class="admin-label" for="username">Username</label>
         <input class="admin-input" type="text" id="username" name="username" required autocomplete="username" autofocus>
         <label class="admin-label" for="password">Password</label>
         <input class="admin-input" type="password" id="password" name="password" required autocomplete="current-password">
-        <button class="btn btn-primary" type="submit" style="margin-top:16px;width:100%;">Log in</button>
+        <button class="btn btn-primary admin-full" type="submit">Log in</button>
       </form>
-    </div>`,
+    </section>`,
   });
 }
 
@@ -143,14 +139,14 @@ function dashboardPage(files, loadError, deleteError) {
   return pageShell({
     title: 'Admin Dashboard — ZeloraFiles',
     body: `
-    <div class="box">
+    <section class="box" style="margin-top:32px;">
       <div class="admin-header-row">
-        <h1 class="state-title" style="margin:0;">Files (${files.length})</h1>
+        <h1 class="admin-title">Files (${files.length})</h1>
         <form method="POST" action="/admin/logout"><button class="btn btn-sm" type="submit">Log out</button></form>
       </div>
       ${loadError ? `<div class="msg error">${escapeHtml(loadError)}</div>` : ''}
-      ${deleteError ? `<div class="msg error">Delete failed: ${escapeHtml(deleteError)} — check your Supabase RLS "delete" policies (see README → Security).</div>` : ''}
-      ${files.length === 0 && !loadError ? '<p class="state-text">No files yet.</p>' : ''}
+      ${deleteError ? `<div class="msg error">Delete failed: ${escapeHtml(deleteError)}. Check your Supabase policies or SUPABASE_SECRET_KEY.</div>` : ''}
+      ${files.length === 0 && !loadError ? '<p class="state-text" style="margin:0;">No files yet</p>' : ''}
       ${files.length > 0 ? `
       <div class="admin-table-wrap">
         <table class="admin-table">
@@ -158,7 +154,7 @@ function dashboardPage(files, loadError, deleteError) {
           <tbody>${rows}</tbody>
         </table>
       </div>` : ''}
-    </div>`,
+    </section>`,
   });
 }
 
