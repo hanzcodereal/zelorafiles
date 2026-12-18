@@ -1,49 +1,40 @@
-// Shared page shell so every server-rendered page (404, 410, etc.) uses the
-// exact same navbar/footer/markup as the main SPA shell in public/index.html.
-// Keep this in sync with public/index.html if you change the header/footer.
-
-import { iconLogo } from './icons.js';
-
-export function pageShell({ title, body, description }) {
+export function pageShell({ title, body, description, active = '' }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>${title}</title>
   <meta name="description" content="${description || 'Upload files and share them temporarily. Files are deleted automatically after your chosen time.'}">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/ios-semibold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="page-shell">
-    <div class="container">
-
-      <div class="navbar">
-        <a href="/" class="navbar-brand">
-          <span class="navbar-logo-mark" aria-hidden="true">${iconLogo}</span>
-          <span>ZeloraFiles</span>
-        </a>
-        <nav class="navbar-links">
-          <a href="/">Home</a>
-          <a href="/#how-it-works">How it works</a>
-        </nav>
-      </div>
-
-      <div class="header">
-        <div class="logo">ZeloraFiles</div>
-        <div class="tagline">Temporary file hosting, done the simple way</div>
-      </div>
-
-      ${body}
-
-      <div class="footer">
-        <p>Simple temporary file sharing &middot; Max 50&nbsp;MB per file &middot; Files are removed automatically after expiry, never manually.</p>
-        <p class="footer-links"><a href="/">Home</a><span aria-hidden="true">&middot;</span><a href="https://github.com" target="_blank" rel="noopener">Source</a></p>
-      </div>
-
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-brand">
+        <img src="/logo.svg" alt="" width="28" height="28">
+        <span>ZeloraFiles</span>
+      </a>
+      <nav class="navbar-links">
+        <a href="/">Home</a>
+        <a href="/developer"${active === 'developer' ? ' class="active"' : ''}>Developer</a>
+      </nav>
     </div>
-  </div>
+  </header>
+
+  <main class="container">
+    ${body}
+
+    <footer class="footer">
+      <p>Max 50&nbsp;MB per file &middot; Files are removed automatically after expiry</p>
+      <p class="footer-links"><a href="/">Home</a><a href="/developer">Developer</a><a href="https://saweria.co/hanzreally" target="_blank" rel="noopener noreferrer">Support</a></p>
+    </footer>
+  </main>
 </body>
 </html>`;
 }
