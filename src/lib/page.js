@@ -8,8 +8,10 @@ export function pageShell({ title, body, description, active = '' }) {
   <meta name="description" content="${description || 'Upload files and share them temporarily. Files are deleted automatically after your chosen time.'}">
   <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="/favicon.png" type="image/png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" href="/logo.svg?v=2" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="512x512">
+  <link rel="shortcut icon" href="/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
   <link rel="preload" href="/fonts/ios-semibold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/style.css">
 </head>
