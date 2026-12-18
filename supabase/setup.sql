@@ -8,3 +8,5 @@ insert into storage.buckets (id, name, public, file_size_limit) values ('zeloraf
 drop policy if exists "Allow anon upload to zelorafiles" on storage.objects;
 drop policy if exists "Allow anon read zelorafiles" on storage.objects;
 drop policy if exists "Allow anon delete from zelorafiles" on storage.objects;
+grant usage on schema public to service_role;
+grant all on table public.files to service_role;
