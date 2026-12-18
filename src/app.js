@@ -38,11 +38,11 @@ function servePublic(filename, cache = 'public, max-age=3600') {
 
 app.get('/style.css', servePublic('style.css'));
 app.get('/app.js', servePublic('app.js'));
-app.get('/logo.svg', servePublic('logo.svg'));
+app.get('/logo.svg', servePublic('logo.svg', 'public, max-age=300'));
 app.get('/developer.jpg', servePublic('developer.jpg'));
-app.get('/apple-touch-icon.png', servePublic('apple-touch-icon.png'));
-app.get('/favicon.ico', servePublic('favicon.png'));
-app.get('/favicon.png', servePublic('favicon.png'));
+app.get('/apple-touch-icon.png', servePublic('apple-touch-icon.png', 'public, max-age=300'));
+app.get('/favicon.ico', servePublic('favicon.png', 'public, max-age=300'));
+app.get('/favicon.png', servePublic('favicon.png', 'public, max-age=300'));
 app.get('/fonts/ios-semibold.ttf', servePublic('fonts/ios-semibold.ttf', 'public, max-age=31536000, immutable'));
 
 app.route('/upload', uploadRoute);
