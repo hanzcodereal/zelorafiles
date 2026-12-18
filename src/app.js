@@ -3,6 +3,7 @@ import uploadRoute from './routes/upload.js';
 import fileRoute from './routes/file.js';
 import cronRoute from './routes/cron.js';
 import adminRoute from './routes/admin.js';
+import pagesRoute, { notFoundPage } from './routes/pages.js';
 import { readFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 
@@ -14,19 +15,12 @@ const MIME = {
   '.js': 'application/javascript; charset=utf-8',
   '.ico': 'image/x-icon',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
+  '.ttf': 'font/ttf',
 };
 
-app.get('/style.css', servePublic('style.css'));
-app.get('/app.js', servePublic('app.js'));
-// NOTE: the previous version pointed both of these at a file named
-// "favicon.ico" that didn't exist on disk (only favicon.png does), which
-// made every browser's automatic favicon request silently 404. Both routes
-// now correctly serve the actual public/favicon.png file.
-app.get('/favicon.ico', servePublic('favicon.png'));
-app.get('/favicon.png', servePublic('favicon.png'));
-
-function servePublic(filename) {
+function servePublic(filename, cache = 'public, max-age=3600') {
   return async (c) => {
     try {
       const filePath = join(process.cwd(), 'public', filename);
@@ -34,7 +28,7 @@ function servePublic(filename) {
       const ext = extname(filename);
       const mime = MIME[ext] || 'application/octet-stream';
       return new Response(content, {
-        headers: { 'Content-Type': mime, 'Cache-Control': 'public, max-age=3600' },
+        headers: { 'Content-Type': mime, 'Cache-Control': cache },
       });
     } catch {
       return c.notFound();
@@ -42,10 +36,20 @@ function servePublic(filename) {
   };
 }
 
+app.get('/style.css', servePublic('style.css'));
+app.get('/app.js', servePublic('app.js'));
+app.get('/logo.svg', servePublic('logo.svg'));
+app.get('/developer.jpg', servePublic('developer.jpg'));
+app.get('/apple-touch-icon.png', servePublic('apple-touch-icon.png'));
+app.get('/favicon.ico', servePublic('favicon.png'));
+app.get('/favicon.png', servePublic('favicon.png'));
+app.get('/fonts/ios-semibold.ttf', servePublic('fonts/ios-semibold.ttf', 'public, max-age=31536000, immutable'));
+
 app.route('/upload', uploadRoute);
 app.route('/f', fileRoute);
 app.route('/cron', cronRoute);
 app.route('/admin', adminRoute);
+app.route('/developer', pagesRoute);
 
 app.get('/', async (c) => {
   try {
@@ -58,7 +62,12 @@ app.get('/', async (c) => {
   }
 });
 
-app.notFound((c) => c.json({ error: 'Not found.' }, 404));
+app.notFound((c) => {
+  const accept = c.req.header('accept') || '';
+  const wantsHtml = c.req.method === 'GET' && accept.includes('text/html');
+  if (wantsHtml) return c.html(notFoundPage(), 404);
+  return c.json({ error: 'Not found.' }, 404);
+});
 
 app.onError((err, c) => {
   console.error('Unhandled error:', err);
