@@ -1,22 +1,10 @@
-// Minimal, dependency-free admin auth: credentials live in admin.json at
-// the project root (see README "Admin Panel"), and the session is a signed
-// cookie — no server-side session store needed.
-//
-// The signing secret is derived from the credentials themselves
-// (username + password), which has a useful side effect: changing the
-// password in admin.json instantly invalidates every existing session.
-
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const ADMIN_COOKIE_NAME = 'zf_admin_session';
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
-// Re-reading the file on every request is cheap and means an updated
-// admin.json takes effect immediately, with no redeploy — but we still
-// cache for a couple of seconds so a login page under heavy refresh
-// doesn't hit the filesystem constantly.
 let cached = null;
 let cachedAt = 0;
 const CACHE_MS = 2000;
@@ -46,8 +34,6 @@ function safeStringEqual(a, b) {
   const bufA = Buffer.from(String(a ?? ''));
   const bufB = Buffer.from(String(b ?? ''));
   if (bufA.length !== bufB.length) {
-    // Still do a same-length comparison so a length mismatch doesn't return
-    // measurably faster than a same-length mismatch.
     timingSafeEqual(bufA, bufA);
     return false;
   }
