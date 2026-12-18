@@ -35,11 +35,6 @@ export default async function handler(req, res) {
     res.setHeader(key, value);
   });
 
-  // Streamed rather than buffered fully into memory first. This matters
-  // more than it used to: GET /f/:id now proxies file bytes (up to 50 MB)
-  // through this function instead of 302-redirecting the browser straight
-  // to Supabase Storage, so keeping this a stream avoids doubling peak
-  // memory usage on downloads.
   if (!response.body) {
     res.end();
     return;
